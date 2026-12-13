@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Острів — звіт зміни</title>
+<meta name="claude:search" content="Застосунок «Острів» для складу українською: протягом дня записуєте приймання й завантаження машин та виконані роботи, наприкінці одна кнопка формує текстовий звіт для месенджера. Схожий на нотатки зі списками й генератор звітів.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef2f1;--card:#fff;--ink:#14282b;--mute:#5b6e70;--line:#cfdad9;--main:#0f6b73;--mainink:#fff;--warn:#b3261e;--soft:#dcecea;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1819;--card:#17272a;--ink:#e6f0ef;--mute:#9bb0b1;--line:#2c4245;--main:#3fb6c0;--mainink:#062023;--warn:#ff8a80;--soft:#1f3a3d}}
+:root[data-theme="dark"]{--bg:#0e1819;--card:#17272a;--ink:#e6f0ef;--mute:#9bb0b1;--line:#2c4245;--main:#3fb6c0;--mainink:#062023;--warn:#ff8a80;--soft:#1f3a3d}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:20px;margin:22px 0 8px}
+p.sub{color:var(--mute);margin:0 0 16px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px}
+.big{display:flex;align-items:center;gap:14px;width:100%;padding:20px 18px;margin:0 0 12px;background:var(--card);color:var(--ink);border:2px solid var(--line);text-align:left;font-weight:600}
+.big .ic{font-size:30px}.big small{display:block;color:var(--mute);font-weight:400;font-size:15px}
+.big.main{background:var(--main);color:var(--mainink);border-color:var(--main)}.big.main small{color:inherit;opacity:.85}
+.back{background:none;color:var(--main);padding:8px 0;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+label{display:block;font-size:15px;color:var(--mute);margin:8px 0 4px}
+.rh{display:flex;justify-content:space-between;align-items:center}.rh label{margin:0}
+input,textarea{font:inherit;width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--main);outline-offset:1px}
+.x{background:var(--soft);color:var(--warn);font-size:18px;padding:6px 12px}
+.btn{padding:15px;width:100%;font-weight:700;background:var(--soft);color:var(--ink);margin-top:8px}
+.btn.p{background:var(--main);color:var(--mainink)}
+.btn.d{background:none;color:var(--warn);border:2px solid var(--warn)}
+.item{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.item ul{margin:4px 0 0;padding-left:20px;color:var(--mute);font-size:16px}
+.item .del{background:var(--soft);color:var(--warn);padding:8px 12px;font-size:15px;white-space:nowrap}
+textarea{min-height:420px;font-size:16px;line-height:1.45}
+textarea.sm{min-height:170px}
+.pre{white-space:pre-wrap;font-size:17px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;z-index:30}
+.empty{color:var(--mute);text-align:center;padding:14px}
+#splash{position:fixed;inset:0;background:var(--main);color:var(--mainink);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;transition:opacity .5s}
+#splash h1{font-size:34px;margin:6px 0 4px;letter-spacing:.5px}
+#splash svg{width:240px;max-width:70vw;height:auto}
+.boat{transform-origin:100px 128px;animation:rock 3.2s ease-in-out infinite}
+@keyframes rock{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(3px)}}
+.w1{animation:wv 3.6s linear infinite}.w2{animation:wv 5.2s linear infinite reverse}
+@keyframes wv{from{transform:translateX(0)}to{transform:translateX(-100px)}}
+@media (prefers-reduced-motion:reduce){.boat,.w1,.w2{animation:none}}
+</style>
+</head>
+<body>
+<div id="splash">
+<svg viewBox="0 0 200 160" role="img" aria-label="Острів на хвилях">
+<g class="boat">
+<path d="M40 128 Q100 66 160 128Z" fill="#e8c77a"/>
+<path d="M104 100 Q110 72 100 46" stroke="#7a5230" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M100 46 Q78 34 62 50 Q82 44 100 52Z" fill="#2e9e5b"/>
+<path d="M100 46 Q122 32 140 50 Q118 44 100 52Z" fill="#2e9e5b"/>
+<path d="M100 46 Q92 24 76 22 Q92 32 100 50Z" fill="#37b36a"/>
+<path d="M100 46 Q110 24 126 24 Q110 34 100 50Z" fill="#37b36a"/>
+</g>
+<path class="w2" d="M0 132 q25 -10 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V160 H0Z" fill="#fff" fill-opacity=".28"/>
+<path class="w1" d="M0 142 q25 -10 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V160 H0Z" fill="#fff" fill-opacity=".38"/>
+</svg>
+<h1>Острів</h1>
+</div>
+<div id="app"></div>
+<script>
+const SEC={
+ recv:{t:'Приймання машини',ic:'🚚',cat:'mat',truck:true,hint:'Що привезла машина',nl:'Що приїхало (назва матеріалу)',ql:'Кількість / опис',qp:'напр. 5 бегів, повний п’ятитонник, 50 м³'},
+ load:{t:'Завантаження машини',ic:'📦',cat:'mat',truck:true,hint:'Що завантажили в машину',nl:'Що завантажили (назва матеріалу)',ql:'Кількість / опис',qp:'напр. 2666 кг, 6 піддонів'},
+ work:{t:'Виконані роботи',ic:'🛠️',cat:'work',truck:false,hint:'Що зробили за день',nl:'Назва роботи',ql:'Опис / кількість',qp:'напр. картон 888 кг'}
+};
+const SEED={mat:['пінопласт','картон (насипом)','піддони','куби пусті','бочки (200л)','ящики фанерні','тканина','вакуумні відходи','стрейч','пластик','алюміній','пускачі','фюзеляжі','крила','баки','бетон'],
+ work:['Прес','Подрібнювач','Сортування тканини','Розбір та порізка фюзеляжів','Зварювальні роботи','Покрівельні роботи','Облаштування стін'],
+ truck:['Крафтер','П’ятитонник','Фура']};
+const CLOSE='Переміщення та складання матеріалів\nПрибирання робочих місць\n\nВсі хлопці молодці\nВсім гарного відпочинку та тихої ночі\nДякую!';
+let S=load();
+function load(){try{const r=JSON.parse(localStorage.getItem('sklad_v2'));if(r&&r.d&&r.cat){if(r.closing==='Всі хлопці молодці\nВсім гарного відпочинку та тихої ночі\nДякую!')r.closing=CLOSE;return r}}catch(e){}
+ return{d:{recv:[],load:[],work:[]},cat:{mat:[...SEED.mat],work:[...SEED.work],truck:[...SEED.truck]},closing:CLOSE}}
+function save(){try{localStorage.setItem('sklad_v2',JSON.stringify(S))}catch(e){}}
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}
+function addCat(list,n){if(n&&!list.some(x=>x.toLowerCase()===n.toLowerCase()))list.push(n)}
+
+function menu(){
+ const c=S.d.recv.length+S.d.load.length+S.d.work.length;
+ app.innerHTML=`<h1>Оберіть дію</h1><p class="sub">Записів за сьогодні: ${c}</p>
+ ${Object.entries(SEC).map(([k,v])=>`<button class="big" data-go="${k}"><span class="ic">${v.ic}</span><span>${v.t}<small>Додано: ${S.d[k].length}</small></span></button>`).join('')}
+ <button class="big main" data-go="report"><span class="ic">📋</span><span>Сформувати звіт<small>Зібрати все за день в один текст</small></span></button>`;
+}
+function rowHTML(c){return`<div class="card rw"><div class="rh"><label>${c.nl}</label><button class="x" type="button" aria-label="Видалити рядок">✕</button></div><input class="n" list="dl" autocomplete="off"><label>${c.ql}</label><input class="q" placeholder="${c.qp}"></div>`}
+function form(k){
+ const c=SEC[k];
+ app.innerHTML=`<button class="back" data-go="menu">← Назад</button><h1>${c.ic} ${c.t}</h1><p class="sub">${c.hint}</p>
+ <datalist id="dl">${S.cat[c.cat].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+ <datalist id="dlt">${S.cat.truck.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+ ${c.truck?`<label for="truck" style="margin-top:0">Машина (назва або тип)</label><input id="truck" list="dlt" autocomplete="off" placeholder="напр. Крафтер, п’ятитонник, фура" style="margin-bottom:14px">`:''}
+ <div id="rows">${rowHTML(c)}</div>
+ <button class="btn" data-act="addrow" data-k="${k}">＋ Додати рядок</button>
+ <button class="btn p" data-act="save" data-k="${k}">💾 Зберегти</button>
+ <h2>Збережено сьогодні</h2><div id="list"></div>`;
+ list(k);
+}
+function list(k){
+ const el=$('#list');if(!el)return;
+ el.innerHTML=S.d[k].length?S.d[k].map(e=>`<div class="card item"><div><b>${esc(e.truck||(SEC[k].truck?'Машина':'Записи'))}</b><ul>${e.items.map(i=>`<li>${esc(i.n)}${i.q?' — '+esc(i.q):''}</li>`).join('')}</ul></div><button class="del" data-act="del" data-k="${k}" data-id="${e.id}">Видалити</button></div>`).join(''):'<div class="empty">Поки нічого немає</div>';
+}
+function saveForm(k){
+ const c=SEC[k],items=[];
+ document.querySelectorAll('#rows .rw').forEach(r=>{
+  const n=r.querySelector('.n').value.trim(),q=r.querySelector('.q').value.trim();
+  if(n)items.push({n,q});
+ });
+ if(!items.length){toast('Впишіть назву');return}
+ items.forEach(i=>addCat(S.cat[c.cat],i.n));
+ let truck='';
+ if(c.truck){truck=$('#truck').value.trim()||'Машина';addCat(S.cat.truck,truck)}
+ S.d[k].push({id:Date.now(),truck,items});
+ save();toast('Збережено ✅');form(k);
+}
+function plural(n){const a=n%10,b=n%100;return a==1&&b!=11?'машину':(a>=2&&a<=4&&(b<10||b>=20))?'машини':'машин'}
+function trucks(k,verb,ic){
+ const L=S.d[k];if(!L.length)return'';
+ let o=`${verb} ${L.length} ${plural(L.length)} ${ic}:\n\n`;
+ L.forEach((e,i)=>{o+=`${i+1}. ${e.truck||'Машина'}:\n`+e.items.map(t=>`-${t.n}${t.q?'-'+t.q:''}`).join('\n')+'\n\n'});
+ return o;
+}
+function works(){
+ const g=new Map();
+ S.d.work.forEach(e=>e.items.forEach(i=>{const key=i.n.toLowerCase();const o=g.get(key)||{n:i.n,l:[]};if(i.q)o.l.push(i.q);g.set(key,o)}));
+ if(!g.size)return'';
+ let o='Виконані роботи 🛠️:\n\n';
+ g.forEach(v=>{o+=v.l.length?`${v.n}:\n`+v.l.map(x=>`-${x}`).join('\n')+'\n\n':`${v.n}\n\n`});
+ return o;
+}
+function makeReport(){
+ return 'Доброго вечора\nЗа сьогодні виконано ✅\n\n'+trucks('recv','Прийняли','🚚')+trucks('load','Завантажили','📦')+works()+(S.closing||CLOSE);
+}
+function closing(edit){
+ app.innerHTML=`<button class="back" data-go="menu">← Назад</button><h1>Кінець звіту</h1><p class="sub">В кінці звіту буде такий текст:</p>`+
+ (edit?`<textarea id="cl" class="sm" aria-label="Кінцевий текст">${esc(S.closing||CLOSE)}</textarea><button class="btn p" data-act="doneclose">✅ Готово</button>`
+ :`<div class="card pre">${esc(S.closing||CLOSE)}</div><p class="sub">Залишаємо чи змінити?</p><button class="btn p" data-act="keep">✅ Залишаємо</button><button class="btn" data-act="editclose">✏️ Змінити</button>`);
+}
+function report(){
+ app.innerHTML=`<button class="back" data-go="menu">← Назад</button><h1>📋 Звіт за день</h1><p class="sub">Текст можна виправити прямо тут, потім скопіювати.</p>
+ <textarea id="rep" aria-label="Звіт">${esc(makeReport().trimEnd())}</textarea>
+ <button class="btn p" data-act="copy">📋 Скопіювати звіт</button>
+ <h2>Новий день</h2><p class="sub">Після відправки звіту очистіть записи. Список назв залишиться.</p>
+ <button class="btn d" data-act="reset">Почати новий день</button>`;
+}
+function copyText(){
+ const t=$('#rep');t.select();t.setSelectionRange(0,99999);
+ const ok=()=>toast('Скопійовано ✅'),fb=()=>{try{document.execCommand('copy');ok()}catch(e){toast('Виділіть текст і скопіюйте вручну')}};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(ok,fb);else fb();
+}
+let armed=null;
+function arm(el,txt,fn){
+ if(armed===el){armed=null;fn();return}
+ armed=el;const old=el.textContent;el.textContent=txt;
+ setTimeout(()=>{if(armed===el){armed=null;el.textContent=old}},3000);
+}
+app.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go){armed=null;const g=b.dataset.go;g==='menu'?menu():g==='report'?closing(false):form(g);window.scrollTo(0,0);return}
+ if(b.classList.contains('x')){const rows=$('#rows');if(rows.children.length>1)b.closest('.rw').remove();else b.closest('.rw').querySelectorAll('input').forEach(i=>i.value='');return}
+ const a=b.dataset.act;
+ if(a==='addrow'){$('#rows').insertAdjacentHTML('beforeend',rowHTML(SEC[b.dataset.k]));$('#rows').lastElementChild.querySelector('.n').focus()}
+ else if(a==='save')saveForm(b.dataset.k);
+ else if(a==='copy')copyText();
+ else if(a==='keep'){report();window.scrollTo(0,0)}
+ else if(a==='editclose')closing(true);
+ else if(a==='doneclose'){S.closing=$('#cl').value.trim()||CLOSE;save();report();window.scrollTo(0,0)}
+ else if(a==='del')arm(b,'Точно?',()=>{const k=b.dataset.k;S.d[k]=S.d[k].filter(x=>String(x.id)!==b.dataset.id);save();list(k)});
+ else if(a==='reset')arm(b,'Точно очистити?',()=>{S.d={recv:[],load:[],work:[]};save();toast('Новий день розпочато');menu()});
+});
+menu();
+setTimeout(()=>{const s=$('#splash');s.style.opacity=0;setTimeout(()=>s.remove(),500)},5000);
+</script>
+</body>
+</html>
